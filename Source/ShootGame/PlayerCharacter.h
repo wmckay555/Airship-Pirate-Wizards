@@ -24,12 +24,26 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
 	class UInputMappingContext* PlayerMappingContext;
 
-	//function for directional movement
-	void Move(const FInputActionValue& Value);
+
 
 	//input action move
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
 	class UInputAction* MoveAction;
+
+	//input action looking up and down
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	UInputAction* LookUpAction;
+
+	//input action turn left and right
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	UInputAction* TurnAction;
+
+	//function for directional movement
+	void Move(const FInputActionValue& Value);
+
+	//camer aiming 
+	void Turn(const FInputActionValue& Value);
+	void LookUpDown(const FInputActionValue& Value);
 
 public:	
 	// Called every frame
