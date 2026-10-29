@@ -30,20 +30,19 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
 	class UInputAction* MoveAction;
 
-	//input action looking up and down
+	//camera rotation pitch and yaw action
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
-	UInputAction* LookUpAction;
+	UInputAction* LookAroundAction;
 
-	//input action turn left and right
+	//jump action
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
-	UInputAction* TurnAction;
+	UInputAction* JumpAction;
 
 	//function for directional movement
 	void Move(const FInputActionValue& Value);
 
-	//camer aiming 
-	void Turn(const FInputActionValue& Value);
-	void LookUpDown(const FInputActionValue& Value);
+	//move camera around
+	void LookAround(const FInputActionValue& Value);
 
 public:	
 	// Called every frame

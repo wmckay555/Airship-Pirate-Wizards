@@ -22,7 +22,7 @@ APlayerCharacter::APlayerCharacter()
 
 	PlayerCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("PlayerCamera"));
 	PlayerCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
-	PlayerCamera->bUsePawnControlRotation = false;
+	//PlayerCamera->bUsePawnControlRotation = false;
 
 	bUseControllerRotationYaw = false;
 	bUseControllerRotationPitch = true;
@@ -71,18 +71,16 @@ void APlayerCharacter::Move(const FInputActionValue& Value)
 	}
 }
 
-void APlayerCharacter::Turn(const FInputActionValue& Value)
-{
-	const FVector2D TurnVector = Value.Get<FVector2D>();
-	const float TurnScaleFactor = 1.0f;
-	AddControllerYawInput(TurnVector.X * TurnScaleFactor);
-}
 
-void APlayerCharacter::LookUpDown(const FInputActionValue& Value)
+void APlayerCharacter::LookAround(const FInputActionValue& Value)
 {
-	const FVector2D LookUpVector = Value.Get<FVector2D>();
+	
+	const FVector2D LookAroundVector = Value.Get<FVector2D>();
+	const float TurnScaleFactor = 1.0f;
+	AddControllerYawInput(LookAroundVector.X * TurnScaleFactor);
 	const float LookUpScaleFactor = 1.0f;
-	AddControllerPitchInput(LookUpVector.Y * LookUpScaleFactor);
+	AddControllerPitchInput(LookAroundVector.Y * LookUpScaleFactor);
+	
 }
 
 // Called every frame
@@ -100,8 +98,10 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 	if (UEnhancedInputComponent* EnhancedInputComponent = CastChecked<UEnhancedInputComponent>(PlayerInputComponent))
 	{
 		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &APlayerCharacter::Move);
-		EnhancedInputComponent->BindAction(LookUpAction, ETriggerEvent::Triggered, this, &APlayerCharacter::LookUpDown);
-		EnhancedInputComponent->BindAction(TurnAction, ETriggerEvent::Triggered, this, &APlayerCharacter::Turn);
+		EnhancedInputComponent->BindAction(LookAroundAction, ETriggerEvent::Triggered, this, &APlayerCharacter::LookAround);
+
+		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &APlayerCharacter::Jump);
+		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &APlayerCharacter::StopJumping);
 	}
 
 }
