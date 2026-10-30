@@ -13,6 +13,10 @@ float CurrentMoveSpeed;
 float CurrentAimSpeed;
 
 float CameraBoomTargetLength;
+float CameraBoomCurrentLength;
+
+bool CurrentlyADSing;
+bool CurrentlyCrouching;
 
 APlayerCharacter::APlayerCharacter()
 {
@@ -26,6 +30,7 @@ APlayerCharacter::APlayerCharacter()
 	CameraBoomBaseLength = 300.0f;
 	CameraBoomZoomLength = 100.0f;
 	CameraBoomTargetLength = CameraBoomBaseLength;
+	CameraBoomCurrentLength = CameraBoomBaseLength;
 	CameraZoomSpeed = 1500.0f;
 
 	//init movement vars
@@ -54,6 +59,10 @@ APlayerCharacter::APlayerCharacter()
 	GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f , 0.0f);
 	GetCharacterMovement()->JumpZVelocity = 500.0f;
 	GetCharacterMovement()->AirControl = 0.2f;
+
+	//init stance vars
+	CurrentlyADSing = false;
+	CurrentlyCrouching = false;
 
 }
 
@@ -109,8 +118,10 @@ void APlayerCharacter::AimDownSightStart(const FInputActionValue& Value)
 {
 
 	CameraBoomTargetLength = CameraBoomZoomLength;
-	CurrentMoveSpeed = ADSSpeedMultiplier;
 	CurrentAimSpeed = ADSAimSensitivity;
+
+	CurrentlyADSing = true;
+	SetStanceBasedVars();
 
 }
 
@@ -118,8 +129,10 @@ void APlayerCharacter::AimDownSightEnd(const FInputActionValue& Value)
 {
 
 	CameraBoomTargetLength = CameraBoomBaseLength;
-	CurrentMoveSpeed = BaseMovementSpeed;
 	CurrentAimSpeed = BaseAimSensitivity;
+
+	CurrentlyADSing = false;
+	SetStanceBasedVars();
 
 }
 
@@ -173,6 +186,16 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 		EnhancedInputComponent->BindAction(AdsAction, ETriggerEvent::Triggered, this, &APlayerCharacter::AimDownSightStart);
 		EnhancedInputComponent->BindAction(AdsAction, ETriggerEvent::Completed, this, &APlayerCharacter::AimDownSightEnd);
 	}
+
+}
+
+void APlayerCharacter::SetStanceBasedVars() 
+{
+	float tempSpeed = BaseMovementSpeed;
+	if (CurrentlyADSing) { tempSpeed *= ADSSpeedMultiplier; }
+	if (CurrentlyCrouching) { tempSpeed *= CrouchSpeedMultiplier; }
+
+	CurrentMoveSpeed = tempSpeed;
 
 }
 

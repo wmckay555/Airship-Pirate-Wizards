@@ -53,6 +53,9 @@ protected:
 	//ADS end
 	void AimDownSightEnd(const FInputActionValue& Value);
 
+	//function for taking all stance flags and setting player attributes off of them
+	void SetStanceBasedVars();
+
 	//camera vars for camera positions and ADS speed
 	UPROPERTY(EditAnywhere)
 	float CameraBoomBaseLength;
