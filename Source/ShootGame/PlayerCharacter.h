@@ -38,11 +38,44 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
 	UInputAction* JumpAction;
 
+	//aim down sight action
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	UInputAction* AdsAction;
+
 	//function for directional movement
 	void Move(const FInputActionValue& Value);
 
 	//move camera around
 	void LookAround(const FInputActionValue& Value);
+
+	//ADS start
+	void AimDownSightStart(const FInputActionValue& Value);
+	//ADS end
+	void AimDownSightEnd(const FInputActionValue& Value);
+
+	//camera vars for camera positions and ADS speed
+	UPROPERTY(EditAnywhere)
+	float CameraBoomBaseLength;
+	UPROPERTY(EditAnywhere)
+	float CameraBoomZoomLength;
+	UPROPERTY(EditAnywhere)
+	float CameraZoomSpeed;
+
+	//movement speed vars
+	UPROPERTY(EditAnywhere)
+	float BaseMovementSpeed;
+	UPROPERTY(EditAnywhere)
+	float ADSSpeedMultiplier;
+	UPROPERTY(EditAnywhere)
+	float CrouchSpeedMultiplier;
+
+	//Aim sense vars
+	UPROPERTY(EditAnywhere)
+	float BaseAimSensitivity;
+	UPROPERTY(EditAnywhere)
+	float ADSAimSensitivity;
+
+
 
 public:	
 	// Called every frame

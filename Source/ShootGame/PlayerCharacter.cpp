@@ -9,7 +9,11 @@
 #include "InputAction.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
-// Sets default values
+float CurrentMoveSpeed;
+float CurrentAimSpeed;
+
+float CameraBoomTargetLength;
+
 APlayerCharacter::APlayerCharacter()
 {
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
@@ -17,7 +21,25 @@ APlayerCharacter::APlayerCharacter()
 
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CamerBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
-	CameraBoom->TargetArmLength = 300.0f;
+
+	//set up camera zoom vars for ADS
+	CameraBoomBaseLength = 300.0f;
+	CameraBoomZoomLength = 100.0f;
+	CameraBoomTargetLength = CameraBoomBaseLength;
+	CameraZoomSpeed = 1500.0f;
+
+	//init movement vars
+	BaseMovementSpeed = 1.0f;
+	ADSSpeedMultiplier = 0.6f;
+	CrouchSpeedMultiplier = 0.4f;
+	CurrentMoveSpeed = BaseMovementSpeed;
+
+	//init aim sense vars
+	BaseAimSensitivity = 1.0f;
+	ADSAimSensitivity = 0.6f;
+	CurrentAimSpeed = BaseAimSensitivity;
+
+	CameraBoom->TargetArmLength = CameraBoomCurrentLength;
 	CameraBoom->bUsePawnControlRotation = true;
 
 	PlayerCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("PlayerCamera"));
@@ -29,7 +51,7 @@ APlayerCharacter::APlayerCharacter()
 	bUseControllerRotationRoll = false;
 
 	GetCharacterMovement()->bOrientRotationToMovement = true;
-	GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
+	GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f , 0.0f);
 	GetCharacterMovement()->JumpZVelocity = 500.0f;
 	GetCharacterMovement()->AirControl = 0.2f;
 
@@ -47,7 +69,7 @@ void APlayerCharacter::BeginPlay()
 			Subsystem->AddMappingContext(PlayerMappingContext, 0);
 		}
 	}
-	
+
 }
 
 void APlayerCharacter::Move(const FInputActionValue& Value)
@@ -55,7 +77,7 @@ void APlayerCharacter::Move(const FInputActionValue& Value)
 	if (Controller != nullptr)
 	{
 		//get the 2d vector for our movement, x is forwards and backwards y is right and left
-		FVector2D MovementVector = Value.Get<FVector2D>();
+		FVector2D MovementVector = Value.Get<FVector2D>() * CurrentMoveSpeed;
 
 		//get forward and right direction
 		const FRotator Rotation = Controller->GetControlRotation();
@@ -74,19 +96,64 @@ void APlayerCharacter::Move(const FInputActionValue& Value)
 
 void APlayerCharacter::LookAround(const FInputActionValue& Value)
 {
-	
+
 	const FVector2D LookAroundVector = Value.Get<FVector2D>();
-	const float TurnScaleFactor = 1.0f;
+	const float TurnScaleFactor = CurrentAimSpeed;
 	AddControllerYawInput(LookAroundVector.X * TurnScaleFactor);
-	const float LookUpScaleFactor = 1.0f;
+	const float LookUpScaleFactor = CurrentAimSpeed;
 	AddControllerPitchInput(LookAroundVector.Y * LookUpScaleFactor);
-	
+
+}
+
+void APlayerCharacter::AimDownSightStart(const FInputActionValue& Value)
+{
+
+	CameraBoomTargetLength = CameraBoomZoomLength;
+	CurrentMoveSpeed = ADSSpeedMultiplier;
+	CurrentAimSpeed = ADSAimSensitivity;
+
+}
+
+void APlayerCharacter::AimDownSightEnd(const FInputActionValue& Value)
+{
+
+	CameraBoomTargetLength = CameraBoomBaseLength;
+	CurrentMoveSpeed = BaseMovementSpeed;
+	CurrentAimSpeed = BaseAimSensitivity;
+
 }
 
 // Called every frame
 void APlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (CameraBoomCurrentLength != CameraBoomTargetLength)
+	{
+		if (CameraBoomCurrentLength < CameraBoomTargetLength)
+		{
+			if (CameraBoomTargetLength - (CameraZoomSpeed * DeltaTime) < CameraBoomCurrentLength)
+			{
+				CameraBoomCurrentLength = CameraBoomTargetLength;
+			}
+			else
+			{
+				CameraBoomCurrentLength += CameraZoomSpeed * DeltaTime;
+			}
+		}
+		else
+		{
+			if (CameraBoomTargetLength + (CameraZoomSpeed * DeltaTime) > CameraBoomCurrentLength)
+			{
+				CameraBoomCurrentLength = CameraBoomTargetLength;
+			}
+			else
+			{
+				CameraBoomCurrentLength -= CameraZoomSpeed * DeltaTime;
+			}
+		}
+	}
+	CameraBoom->TargetArmLength = CameraBoomCurrentLength;
 
 }
 
@@ -102,6 +169,9 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &APlayerCharacter::Jump);
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &APlayerCharacter::StopJumping);
+
+		EnhancedInputComponent->BindAction(AdsAction, ETriggerEvent::Triggered, this, &APlayerCharacter::AimDownSightStart);
+		EnhancedInputComponent->BindAction(AdsAction, ETriggerEvent::Completed, this, &APlayerCharacter::AimDownSightEnd);
 	}
 
 }
