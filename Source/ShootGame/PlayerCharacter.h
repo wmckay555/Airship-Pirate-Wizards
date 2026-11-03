@@ -77,6 +77,8 @@ protected:
 	float BaseAimSensitivity;
 	UPROPERTY(EditAnywhere)
 	float ADSAimSensitivity;
+	UPROPERTY(EditAnywhere)
+	float VerticalAimSensitivity;
 
 
 

@@ -51,9 +51,11 @@ APlayerCharacter::APlayerCharacter()
 	PlayerCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
 	//PlayerCamera->bUsePawnControlRotation = false;
 
+	/*
 	bUseControllerRotationYaw = false;
 	bUseControllerRotationPitch = true;
 	bUseControllerRotationRoll = false;
+	*/
 
 	GetCharacterMovement()->bOrientRotationToMovement = true;
 	GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f , 0.0f);
@@ -109,7 +111,7 @@ void APlayerCharacter::LookAround(const FInputActionValue& Value)
 	const FVector2D LookAroundVector = Value.Get<FVector2D>();
 	const float TurnScaleFactor = CurrentAimSpeed;
 	AddControllerYawInput(LookAroundVector.X * TurnScaleFactor);
-	const float LookUpScaleFactor = CurrentAimSpeed;
+	const float LookUpScaleFactor = CurrentAimSpeed * VerticalAimSensitivity;
 	AddControllerPitchInput(LookAroundVector.Y * LookUpScaleFactor);
 
 }
