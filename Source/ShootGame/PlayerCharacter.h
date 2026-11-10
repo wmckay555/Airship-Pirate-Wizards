@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "InputActionValue.h"
+#include "BaseWeapon.h"
 #include "PlayerCharacter.generated.h"
 
 UCLASS()
@@ -48,6 +49,9 @@ protected:
 	//move camera around
 	void LookAround(const FInputActionValue& Value);
 
+	//adjust camera boom length
+	void UpdateCameraBoomLength(float DeltaTime);
+
 	//ADS start
 	void AimDownSightStart(const FInputActionValue& Value);
 	//ADS end
@@ -55,6 +59,9 @@ protected:
 
 	//function for taking all stance flags and setting player attributes off of them
 	void SetStanceBasedVars();
+
+	//Equip a weapon
+	void EquipWeapon(ABaseWeapon Weapon);
 
 	//camera vars for camera positions and ADS speed
 	UPROPERTY(EditAnywhere)
@@ -99,5 +106,8 @@ public:
 
 	FORCEINLINE USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	FORCEINLINE UCameraComponent* GetPlayerCamera() const { return PlayerCamera; }
+
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<class ABaseWeapon> MyEquippedWeapon;
 
 };

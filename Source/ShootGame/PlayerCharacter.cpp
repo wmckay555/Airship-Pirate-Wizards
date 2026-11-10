@@ -8,6 +8,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputAction.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "BaseWeapon.h"
 
 float CurrentMoveSpeed;
 float CurrentAimSpeed;
@@ -40,8 +41,9 @@ APlayerCharacter::APlayerCharacter()
 	CurrentMoveSpeed = BaseMovementSpeed;
 
 	//init aim sense vars
-	BaseAimSensitivity = 1.0f;
+	BaseAimSensitivity = 0.5f;
 	ADSAimSensitivity = 0.6f;
+	VerticalAimSensitivity = 0.5f;
 	CurrentAimSpeed = BaseAimSensitivity;
 
 	CameraBoom->TargetArmLength = CameraBoomCurrentLength;
@@ -116,6 +118,36 @@ void APlayerCharacter::LookAround(const FInputActionValue& Value)
 
 }
 
+void APlayerCharacter::UpdateCameraBoomLength(float DeltaTime)
+{
+	if (CameraBoomCurrentLength != CameraBoomTargetLength)
+	{
+		if (CameraBoomCurrentLength < CameraBoomTargetLength)
+		{
+			if (CameraBoomTargetLength - (CameraZoomSpeed * DeltaTime) < CameraBoomCurrentLength)
+			{
+				CameraBoomCurrentLength = CameraBoomTargetLength;
+			}
+			else
+			{
+				CameraBoomCurrentLength += CameraZoomSpeed * DeltaTime;
+			}
+		}
+		else
+		{
+			if (CameraBoomTargetLength + (CameraZoomSpeed * DeltaTime) > CameraBoomCurrentLength)
+			{
+				CameraBoomCurrentLength = CameraBoomTargetLength;
+			}
+			else
+			{
+				CameraBoomCurrentLength -= CameraZoomSpeed * DeltaTime;
+			}
+		}
+	}
+	CameraBoom->TargetArmLength = CameraBoomCurrentLength;
+}
+
 void APlayerCharacter::AimDownSightStart(const FInputActionValue& Value)
 {
 
@@ -143,32 +175,7 @@ void APlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (CameraBoomCurrentLength != CameraBoomTargetLength)
-	{
-		if (CameraBoomCurrentLength < CameraBoomTargetLength)
-		{
-			if (CameraBoomTargetLength - (CameraZoomSpeed * DeltaTime) < CameraBoomCurrentLength)
-			{
-				CameraBoomCurrentLength = CameraBoomTargetLength;
-			}
-			else
-			{
-				CameraBoomCurrentLength += CameraZoomSpeed * DeltaTime;
-			}
-		}
-		else
-		{
-			if (CameraBoomTargetLength + (CameraZoomSpeed * DeltaTime) > CameraBoomCurrentLength)
-			{
-				CameraBoomCurrentLength = CameraBoomTargetLength;
-			}
-			else
-			{
-				CameraBoomCurrentLength -= CameraZoomSpeed * DeltaTime;
-			}
-		}
-	}
-	CameraBoom->TargetArmLength = CameraBoomCurrentLength;
+	UpdateCameraBoomLength(DeltaTime);
 
 }
 
@@ -198,6 +205,12 @@ void APlayerCharacter::SetStanceBasedVars()
 	if (CurrentlyCrouching) { tempSpeed *= CrouchSpeedMultiplier; }
 
 	CurrentMoveSpeed = tempSpeed;
+
+}
+
+void APlayerCharacter::EquipWeapon(ABaseWeapon Weapon)
+{
+	Weapon.GetActorTransform
 
 }
 
