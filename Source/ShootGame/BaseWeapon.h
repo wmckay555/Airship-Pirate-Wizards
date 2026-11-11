@@ -22,7 +22,7 @@ protected:
 	virtual void BeginPlay() override;
 
 	UPROPERTY(EditAnywhere)
-	FVector3d MuzzlePosition;
+	float MuzzlePosition;
 
 public:	
 	// Called every frame

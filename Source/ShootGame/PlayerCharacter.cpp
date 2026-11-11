@@ -19,6 +19,9 @@ float CameraBoomCurrentLength;
 bool CurrentlyADSing;
 bool CurrentlyCrouching;
 
+ABaseWeapon* MyWeapon;
+AActor* Self;
+
 APlayerCharacter::APlayerCharacter()
 {
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
@@ -51,7 +54,7 @@ APlayerCharacter::APlayerCharacter()
 
 	PlayerCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("PlayerCamera"));
 	PlayerCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
-	//PlayerCamera->bUsePawnControlRotation = false;
+	PlayerCamera->bUsePawnControlRotation = true;
 
 	/*
 	bUseControllerRotationYaw = false;
@@ -68,6 +71,8 @@ APlayerCharacter::APlayerCharacter()
 	CurrentlyADSing = false;
 	CurrentlyCrouching = false;
 
+	Self = this;
+
 }
 
 // Called when the game starts or when spawned
@@ -82,6 +87,8 @@ void APlayerCharacter::BeginPlay()
 			Subsystem->AddMappingContext(PlayerMappingContext, 0);
 		}
 	}
+
+	EquipWeapon(NULL);
 
 }
 
@@ -103,6 +110,8 @@ void APlayerCharacter::Move(const FInputActionValue& Value)
 		//add movement forward or right
 		AddMovementInput(ForwardDirection, MovementVector.Y);
 		AddMovementInput(RightDirection, MovementVector.X);
+
+		UpdateWeapon();
 	}
 }
 
@@ -116,8 +125,10 @@ void APlayerCharacter::LookAround(const FInputActionValue& Value)
 	const float LookUpScaleFactor = CurrentAimSpeed * VerticalAimSensitivity;
 	AddControllerPitchInput(LookAroundVector.Y * LookUpScaleFactor);
 
+	UpdateWeapon();
 }
 
+//move the camera in and out to deal with ADS
 void APlayerCharacter::UpdateCameraBoomLength(float DeltaTime)
 {
 	if (CameraBoomCurrentLength != CameraBoomTargetLength)
@@ -194,10 +205,13 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 
 		EnhancedInputComponent->BindAction(AdsAction, ETriggerEvent::Triggered, this, &APlayerCharacter::AimDownSightStart);
 		EnhancedInputComponent->BindAction(AdsAction, ETriggerEvent::Completed, this, &APlayerCharacter::AimDownSightEnd);
+
+		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Triggered, this, &APlayerCharacter::FireWeapon);
 	}
 
 }
 
+//set variables based on our stance, such as ADS or crouch
 void APlayerCharacter::SetStanceBasedVars() 
 {
 	float tempSpeed = BaseMovementSpeed;
@@ -208,9 +222,54 @@ void APlayerCharacter::SetStanceBasedVars()
 
 }
 
-void APlayerCharacter::EquipWeapon(ABaseWeapon Weapon)
+void APlayerCharacter::EquipWeapon(ABaseWeapon* Weapon)
 {
-	Weapon.GetActorTransform
+	if (Weapon == NULL) 
+	{
+		if (GEngine)
+			GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Assigned a NULL weapon, equipping default"));
+		
+		FVector3d WeaponPosition = GetActorLocation() + GetActorRotation().RotateVector(WeaponAttachPoint);
 
+		MyWeapon = GetWorld()->SpawnActor<ABaseWeapon>(DefaultWeapon, WeaponPosition, GetActorRotation());
+	}
+	else
+	{
+		MyWeapon = Weapon;
+	}
+
+	MyWeapon->AttachToComponent(this->GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, FName("Right Weapon Socket"));
+}
+
+void APlayerCharacter::FireWeapon()
+{
+	MyWeapon->FireWeapon();
+}
+
+void APlayerCharacter::UpdateWeapon()
+{
+	if(MyWeapon != NULL)
+	{
+		FVector3d CamPosition = PlayerCamera->GetComponentTransform().GetLocation();
+		FVector3d CamForward = PlayerCamera->GetForwardVector();
+		FVector3d RayCastEnd = CamPosition + (CamForward * 1000);
+		FHitResult Hit;
+
+		if (GetWorld())
+		{
+			//raycast from the camera to find what we are actually aiming at with the camera and point the weapon at that
+			bool DidHit = GetWorld()->LineTraceSingleByChannel(Hit, CamPosition, RayCastEnd, ECC_Visibility, FCollisionQueryParams(), FCollisionResponseParams());
+			//DrawDebugLine(GetWorld(), CamPosition, RayCastEnd, FColor::Red, false, 15.0f, 0.0f, 2.0f);
+
+			if (DidHit)
+			{
+					MyWeapon->UpdateAim(Hit.ImpactPoint);
+			}
+			else
+			{
+					MyWeapon->UpdateAim(CamForward * 1000 + MyWeapon->GetActorLocation());
+			}
+		}
+	}
 }
 

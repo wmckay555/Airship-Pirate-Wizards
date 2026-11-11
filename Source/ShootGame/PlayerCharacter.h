@@ -43,6 +43,10 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
 	UInputAction* AdsAction;
 
+	//Fire action
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	UInputAction* FireAction;
+
 	//function for directional movement
 	void Move(const FInputActionValue& Value);
 
@@ -61,31 +65,42 @@ protected:
 	void SetStanceBasedVars();
 
 	//Equip a weapon
-	void EquipWeapon(ABaseWeapon Weapon);
+	void EquipWeapon(ABaseWeapon* Weapon);
+
+	//fire weapon
+	void FireWeapon();
+
+	//update projectile spawn location
+	void UpdateWeapon();
 
 	//camera vars for camera positions and ADS speed
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, Category = "Camera")
 	float CameraBoomBaseLength;
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, Category = "Camera")
 	float CameraBoomZoomLength;
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, Category = "Camera")
 	float CameraZoomSpeed;
 
 	//movement speed vars
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, Category = "Movement")
 	float BaseMovementSpeed;
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, Category = "Movement")
 	float ADSSpeedMultiplier;
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, Category = "Movement")
 	float CrouchSpeedMultiplier;
 
 	//Aim sense vars
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, Category = "Aiming")
 	float BaseAimSensitivity;
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, Category = "Aiming")
 	float ADSAimSensitivity;
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, Category = "Aiming")
 	float VerticalAimSensitivity;
+
+	//Weapon vars
+	UPROPERTY(EditAnywhere, Category = "Weapon")
+	FVector3d WeaponAttachPoint;
+
 
 
 
@@ -107,7 +122,7 @@ public:
 	FORCEINLINE USpringArmComponent* GetCameraBoom() const { return CameraBoom; }
 	FORCEINLINE UCameraComponent* GetPlayerCamera() const { return PlayerCamera; }
 
-	UPROPERTY(EditAnywhere)
-	TSubclassOf<class ABaseWeapon> MyEquippedWeapon;
+	UPROPERTY(EditAnywhere, Category = "Weapon")
+	TSubclassOf<class ABaseWeapon> DefaultWeapon;
 
 };
