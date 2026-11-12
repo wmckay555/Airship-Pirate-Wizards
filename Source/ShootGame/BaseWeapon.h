@@ -24,11 +24,31 @@ protected:
 	UPROPERTY(EditAnywhere)
 	float MuzzlePosition;
 
+	UPROPERTY(EditAnywhere)
+	bool IsAutomatic;
+
+	UPROPERTY(EditAnywhere)
+	float DelayBetweenShots;
+
+	UPROPERTY(EditAnywhere)
+	float ReloadTime;
+
+	UPROPERTY(EditAnywhere)
+	float AimSpreadRate;
+
+	UPROPERTY(EditAnywhere)
+	float MagazineSize;
+
+	UPROPERTY(EditAnywhere)
+	float MaxDispursion;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
 	void FireWeapon();
+
+	void EndFireWeapon();
 
 	void UpdateAim(FVector3d AimTargetPosition);
 

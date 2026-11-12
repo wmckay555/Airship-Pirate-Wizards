@@ -69,6 +69,7 @@ protected:
 
 	//fire weapon
 	void FireWeapon();
+	void EndFireWeapon();
 
 	//update projectile spawn location
 	void UpdateWeapon();

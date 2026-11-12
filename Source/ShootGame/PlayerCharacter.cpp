@@ -207,6 +207,7 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 		EnhancedInputComponent->BindAction(AdsAction, ETriggerEvent::Completed, this, &APlayerCharacter::AimDownSightEnd);
 
 		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Triggered, this, &APlayerCharacter::FireWeapon);
+		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Completed, this, &APlayerCharacter::EndFireWeapon);
 	}
 
 }
@@ -239,11 +240,21 @@ void APlayerCharacter::EquipWeapon(ABaseWeapon* Weapon)
 	}
 
 	MyWeapon->AttachToComponent(this->GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, FName("Right Weapon Socket"));
+	UpdateWeapon();
 }
 
 void APlayerCharacter::FireWeapon()
 {
 	MyWeapon->FireWeapon();
+	//if (GEngine)
+		//GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Start firing weapon"));
+}
+
+void APlayerCharacter::EndFireWeapon()
+{
+	MyWeapon->EndFireWeapon();
+	//if (GEngine)
+		//GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Continue Firing Weapon"));
 }
 
 void APlayerCharacter::UpdateWeapon()
@@ -252,7 +263,7 @@ void APlayerCharacter::UpdateWeapon()
 	{
 		FVector3d CamPosition = PlayerCamera->GetComponentTransform().GetLocation();
 		FVector3d CamForward = PlayerCamera->GetForwardVector();
-		FVector3d RayCastEnd = CamPosition + (CamForward * 1000);
+		FVector3d RayCastEnd = CamPosition + (CamForward * 10000);
 		FHitResult Hit;
 
 		if (GetWorld())

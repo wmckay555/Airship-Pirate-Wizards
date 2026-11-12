@@ -7,6 +7,10 @@
 
 FVector3d ProjectileSpawnPosition;
 
+float TimeUntilNextShot;
+float CurrentAimSpread;
+bool Autofiring;
+
 // Sets default values
 ABaseWeapon::ABaseWeapon()
 {
@@ -20,7 +24,8 @@ ABaseWeapon::ABaseWeapon()
 void ABaseWeapon::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	TimeUntilNextShot = 0;
+	Autofiring = false;
 }
 
 // Called every frame
@@ -28,13 +33,34 @@ void ABaseWeapon::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	
+	if (TimeUntilNextShot > 0) 
+	{
+		TimeUntilNextShot -= DeltaTime;
+	}
+
+	if (Autofiring)
+	{
+		FireWeapon();
+	}
 
 }
 
 void ABaseWeapon::FireWeapon()
 {
-	GetWorld()->SpawnActor<ABaseProjectile>(MyProjectile, ProjectileSpawnPosition, GetActorRotation());
+	if (TimeUntilNextShot <= 0)
+	{
+		GetWorld()->SpawnActor<ABaseProjectile>(MyProjectile, ProjectileSpawnPosition, GetActorRotation());
+		TimeUntilNextShot = DelayBetweenShots;
+		if (IsAutomatic)
+		{
+			Autofiring = true;
+		}
+	}
+}
+
+void ABaseWeapon::EndFireWeapon()
+{
+	Autofiring = false;
 }
 
 void ABaseWeapon::UpdateAim(FVector3d AimTargetPosition)
