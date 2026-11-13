@@ -10,8 +10,8 @@ FVector3d ProjectileSpawnPosition;
 float TimeUntilNextShot;
 float CurrentAimSpread;
 bool Autofiring;
-float AimDispersionReductionExponent;
-float AimDispersionReductionFlatMod;
+bool PlayerADS;
+bool PlayerCrouch;
 
 // Sets default values
 ABaseWeapon::ABaseWeapon()
@@ -29,8 +29,7 @@ void ABaseWeapon::BeginPlay()
 	TimeUntilNextShot = 0;
 	Autofiring = false;
 	CurrentAimSpread = 1;
-	AimDispersionReductionExponent = 1.1f;
-	AimDispersionReductionFlatMod = .9f;
+	PlayerADS = false;
 }
 
 // Called every frame
@@ -48,9 +47,11 @@ void ABaseWeapon::Tick(float DeltaTime)
 		FireWeapon();
 	}
 
+	//reduce current aim diepersion once per frame
 	float AimDispDiff = CurrentAimSpread - 1;
 	float Step = (FMath::Pow(CurrentAimSpread, AimDispersionReductionExponent) + AimDispersionReductionFlatMod) * DeltaTime;
 
+	//if the reduction would take it below 1 set it to 1 instead
 	if (AimDispDiff <= Step)
 	{
 		CurrentAimSpread = 1;
@@ -68,37 +69,54 @@ void ABaseWeapon::FireWeapon()
 {
 	if (TimeUntilNextShot <= 0)
 	{
-		float LaunchAngle = FMath::FRand() * 6.28318530718;
-		float LaunchSteepness = (CurrentAimSpread - 1) * (3.14159265359 / 180);
+		//convert to radians to do trig functions
+		float LaunchAngle = FMath::FRand() * 6.283185;
+		float LaunchSteepness = (CurrentAimSpread - 1) * (3.141592 / 180);
 
+		//create a vector to use to get the pitch and yaw from the spherical coordinates 
 		FVector3d NewAimDir;
 
 		NewAimDir.Y = FMath::Cos(LaunchAngle) * FMath::Sin(LaunchSteepness);
 		NewAimDir.Z = FMath::Sin(LaunchAngle) * FMath::Sin(LaunchSteepness);
 		NewAimDir.X = FMath::Cos(LaunchSteepness);
 
-		if (GEngine)
-			GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, FString::Printf(TEXT("current aim vector =: %f , %f , %f"), NewAimDir.X, NewAimDir.Y, NewAimDir.Z));
-		if (GEngine)
-			GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, FString::Printf(TEXT("current aim spread =: %f"), CurrentAimSpread));
-
+		//get the pitch and yaw from the vector
 		float Yaw = FMath::Atan2(NewAimDir.Y, NewAimDir.X);
 		float Pitch = -FMath::Asin(NewAimDir.Z);
 
+
+		if (GEngine)
+		{
+			DrawDebugLine(GetWorld(), ProjectileSpawnPosition, ProjectileSpawnPosition + (NewAimDir * 1000), FColor::Red, false, 15.0f, 0.0f, 2.0f);
+			GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, FString::Printf(TEXT("current aim vector =: %f , %f , %f"), NewAimDir.X, NewAimDir.Y, NewAimDir.Z));
+			GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, FString::Printf(TEXT("current aim spread =: %f"), CurrentAimSpread));
+			GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, FString::Printf(TEXT("pitch and yaw =: %f, %f"), Pitch, Yaw));
+		}
+
+
+		//convert back to degrees because rotator add uses degrees
+		Yaw *= (180 / 3.141592);
+		Pitch *= (180 / 3.141592);
+
+		//add the rotation to the rotator and spawn the projectile 
 		FRotator NewRot;
 		NewRot = GetActorRotation();
 		NewRot.Add(Pitch, Yaw, 0);
 
 		GetWorld()->SpawnActor<ABaseProjectile>(MyProjectile, ProjectileSpawnPosition, NewRot);
 
+		//update aim spread
+		if (PlayerADS && PlayerCrouch) { CurrentAimSpread *= (FMath::Pow(AimSpreadRate, .8)); }
+		else if(PlayerCrouch || PlayerADS) { CurrentAimSpread *= (FMath::Pow(AimSpreadRate, .9)); }
+		else { CurrentAimSpread *= AimSpreadRate; }
 
-		CurrentAimSpread *= AimSpreadRate;
 		if (CurrentAimSpread > MaxDispursion)
 		{
 			CurrentAimSpread = MaxDispursion;
 		}
 		TimeUntilNextShot = DelayBetweenShots;
 	}
+	//turn on auto fire if this weapon has autofire
 	if (IsAutomatic)
 	{
 		Autofiring = true;
@@ -121,5 +139,11 @@ void ABaseWeapon::UpdateAim(FVector3d AimTargetPosition)
 	ProjectileSpawnPosition = GetActorLocation() + GetActorForwardVector() * MuzzlePosition;
 	
 
+}
+
+void ABaseWeapon::SetStances(bool ADS, bool Crouch)
+{
+	PlayerADS = ADS;
+	PlayerCrouch = Crouch;
 }
 

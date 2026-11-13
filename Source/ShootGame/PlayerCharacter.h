@@ -61,8 +61,7 @@ protected:
 	//ADS end
 	void AimDownSightEnd(const FInputActionValue& Value);
 
-	//function for taking all stance flags and setting player attributes off of them
-	void SetStanceBasedVars();
+
 
 	//Equip a weapon
 	void EquipWeapon(ABaseWeapon* Weapon);
@@ -73,6 +72,8 @@ protected:
 
 	//update projectile spawn location
 	void UpdateWeapon();
+
+
 
 	//camera vars for camera positions and ADS speed
 	UPROPERTY(EditAnywhere, Category = "Camera")
@@ -111,6 +112,9 @@ public:
 
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+
+	//function for taking all stance flags and setting player attributes off of them
+	void SetStanceBasedVars();
 
 private:
 

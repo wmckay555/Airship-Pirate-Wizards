@@ -42,6 +42,11 @@ protected:
 	UPROPERTY(EditAnywhere)
 	float MaxDispursion;
 
+	UPROPERTY(VisibleAnywhere)
+	float AimDispersionReductionExponent = 1.5f;
+	UPROPERTY(VisibleAnywhere)
+	float AimDispersionReductionFlatMod = 0.9f;
+
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
@@ -51,6 +56,8 @@ public:
 	void EndFireWeapon();
 
 	void UpdateAim(FVector3d AimTargetPosition);
+
+	void SetStances(bool ADS, bool Crouch);
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<class ABaseProjectile> MyProjectile;

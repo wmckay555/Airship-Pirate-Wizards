@@ -18,6 +18,7 @@ float CameraBoomCurrentLength;
 
 bool CurrentlyADSing;
 bool CurrentlyCrouching;
+bool CurrentlyJumping;
 
 ABaseWeapon* MyWeapon;
 AActor* Self;
@@ -49,6 +50,7 @@ APlayerCharacter::APlayerCharacter()
 	VerticalAimSensitivity = 0.5f;
 	CurrentAimSpeed = BaseAimSensitivity;
 
+	//initialize camera boom length variables and create the camera
 	CameraBoom->TargetArmLength = CameraBoomCurrentLength;
 	CameraBoom->bUsePawnControlRotation = true;
 
@@ -62,6 +64,7 @@ APlayerCharacter::APlayerCharacter()
 	bUseControllerRotationRoll = false;
 	*/
 
+	//set rotation and jump variables
 	GetCharacterMovement()->bOrientRotationToMovement = true;
 	GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f , 0.0f);
 	GetCharacterMovement()->JumpZVelocity = 500.0f;
@@ -71,8 +74,8 @@ APlayerCharacter::APlayerCharacter()
 	CurrentlyADSing = false;
 	CurrentlyCrouching = false;
 
+	//save a variable that points to this actor for future use
 	Self = this;
-
 }
 
 // Called when the game starts or when spawned
@@ -168,8 +171,8 @@ void APlayerCharacter::AimDownSightStart(const FInputActionValue& Value)
 	CurrentlyADSing = true;
 	SetStanceBasedVars();
 
-	if (GEngine)
-		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("ads start"));
+	//if (GEngine)
+		//GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("ads start"));
 
 }
 
@@ -182,8 +185,8 @@ void APlayerCharacter::AimDownSightEnd(const FInputActionValue& Value)
 	CurrentlyADSing = false;
 	SetStanceBasedVars();
 
-	if (GEngine)
-		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("ads end"));
+	//if (GEngine)
+		//GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("ads end"));
 
 }
 
@@ -226,6 +229,9 @@ void APlayerCharacter::SetStanceBasedVars()
 	if (CurrentlyCrouching) { tempSpeed *= CrouchSpeedMultiplier; }
 
 	CurrentMoveSpeed = tempSpeed;
+	if (MyWeapon != NULL) {
+		MyWeapon->SetStances(CurrentlyADSing, CurrentlyCrouching);
+	}
 
 }
 
@@ -252,22 +258,23 @@ void APlayerCharacter::EquipWeapon(ABaseWeapon* Weapon)
 void APlayerCharacter::FireWeapon()
 {
 	MyWeapon->FireWeapon();
-	if (GEngine)
-		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Start firing weapon"));
+	//if (GEngine)
+		//GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Start firing weapon"));
 
 }
 
 void APlayerCharacter::EndFireWeapon()
 {
 	MyWeapon->EndFireWeapon();
-	if (GEngine)
-		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Stop Firing Weapon"));
+	//if (GEngine)
+		//GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Stop Firing Weapon"));
 }
 
 void APlayerCharacter::UpdateWeapon()
 {
 	if(MyWeapon != NULL)
 	{
+		//get the camera position and forward to do a raycast to find what the player is aiming at
 		FVector3d CamPosition = PlayerCamera->GetComponentTransform().GetLocation();
 		FVector3d CamForward = PlayerCamera->GetForwardVector();
 		FVector3d RayCastEnd = CamPosition + (CamForward * 10000);
@@ -290,4 +297,6 @@ void APlayerCharacter::UpdateWeapon()
 		}
 	}
 }
+
+
 
