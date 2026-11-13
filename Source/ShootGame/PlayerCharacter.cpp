@@ -168,6 +168,9 @@ void APlayerCharacter::AimDownSightStart(const FInputActionValue& Value)
 	CurrentlyADSing = true;
 	SetStanceBasedVars();
 
+	if (GEngine)
+		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("ads start"));
+
 }
 
 void APlayerCharacter::AimDownSightEnd(const FInputActionValue& Value)
@@ -178,6 +181,9 @@ void APlayerCharacter::AimDownSightEnd(const FInputActionValue& Value)
 
 	CurrentlyADSing = false;
 	SetStanceBasedVars();
+
+	if (GEngine)
+		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("ads end"));
 
 }
 
@@ -203,10 +209,10 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &APlayerCharacter::Jump);
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &APlayerCharacter::StopJumping);
 
-		EnhancedInputComponent->BindAction(AdsAction, ETriggerEvent::Triggered, this, &APlayerCharacter::AimDownSightStart);
+		EnhancedInputComponent->BindAction(AdsAction, ETriggerEvent::Started, this, &APlayerCharacter::AimDownSightStart);
 		EnhancedInputComponent->BindAction(AdsAction, ETriggerEvent::Completed, this, &APlayerCharacter::AimDownSightEnd);
 
-		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Triggered, this, &APlayerCharacter::FireWeapon);
+		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Started, this, &APlayerCharacter::FireWeapon);
 		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Completed, this, &APlayerCharacter::EndFireWeapon);
 	}
 
@@ -246,15 +252,16 @@ void APlayerCharacter::EquipWeapon(ABaseWeapon* Weapon)
 void APlayerCharacter::FireWeapon()
 {
 	MyWeapon->FireWeapon();
-	//if (GEngine)
-		//GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Start firing weapon"));
+	if (GEngine)
+		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Start firing weapon"));
+
 }
 
 void APlayerCharacter::EndFireWeapon()
 {
 	MyWeapon->EndFireWeapon();
-	//if (GEngine)
-		//GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Continue Firing Weapon"));
+	if (GEngine)
+		GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Stop Firing Weapon"));
 }
 
 void APlayerCharacter::UpdateWeapon()
