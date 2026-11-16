@@ -84,7 +84,7 @@ void ABaseWeapon::FireWeapon()
 		float Yaw = FMath::Atan2(NewAimDir.Y, NewAimDir.X);
 		float Pitch = -FMath::Asin(NewAimDir.Z);
 
-
+		/*
 		if (GEngine)
 		{
 			DrawDebugLine(GetWorld(), ProjectileSpawnPosition, ProjectileSpawnPosition + (NewAimDir * 1000), FColor::Red, false, 15.0f, 0.0f, 2.0f);
@@ -92,7 +92,7 @@ void ABaseWeapon::FireWeapon()
 			GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, FString::Printf(TEXT("current aim spread =: %f"), CurrentAimSpread));
 			GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, FString::Printf(TEXT("pitch and yaw =: %f, %f"), Pitch, Yaw));
 		}
-
+		*/
 
 		//convert back to degrees because rotator add uses degrees
 		Yaw *= (180 / 3.141592);

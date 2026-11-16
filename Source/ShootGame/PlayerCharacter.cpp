@@ -16,7 +16,7 @@ float CurrentAimSpeed;
 float CameraBoomTargetLength;
 float CameraBoomCurrentLength;
 
-bool CurrentlyADSing;
+
 bool CurrentlyCrouching;
 bool CurrentlyJumping;
 
@@ -239,8 +239,8 @@ void APlayerCharacter::EquipWeapon(ABaseWeapon* Weapon)
 {
 	if (Weapon == NULL) 
 	{
-		if (GEngine)
-			GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Assigned a NULL weapon, equipping default"));
+		//if (GEngine)
+			//GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Assigned a NULL weapon, equipping default"));
 		
 		FVector3d WeaponPosition = GetActorLocation() + GetActorRotation().RotateVector(WeaponAttachPoint);
 

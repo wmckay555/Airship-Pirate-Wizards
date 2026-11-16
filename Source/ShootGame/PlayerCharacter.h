@@ -103,7 +103,8 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Weapon")
 	FVector3d WeaponAttachPoint;
 
-
+	UPROPERTY(BlueprintReadOnly, Category = "Aiming", meta = (AllowPrivateAccess = "true"))
+	bool CurrentlyADSing;
 
 
 public:	
