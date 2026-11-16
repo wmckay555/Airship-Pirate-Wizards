@@ -73,6 +73,9 @@ void ABaseWeapon::FireWeapon()
 		float LaunchAngle = FMath::FRand() * 6.283185;
 		float LaunchSteepness = (CurrentAimSpread - 1) * (3.141592 / 180);
 
+		//assign a randomness to the steepness with a bias to the outer edge of the cone
+		LaunchSteepness *= FMath::Pow(FMath::FRand(), .33);
+
 		//create a vector to use to get the pitch and yaw from the spherical coordinates 
 		FVector3d NewAimDir;
 
@@ -93,6 +96,7 @@ void ABaseWeapon::FireWeapon()
 			GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, FString::Printf(TEXT("pitch and yaw =: %f, %f"), Pitch, Yaw));
 		}
 		*/
+		
 
 		//convert back to degrees because rotator add uses degrees
 		Yaw *= (180 / 3.141592);
