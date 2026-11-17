@@ -20,7 +20,7 @@ float CameraBoomCurrentLength;
 bool CurrentlyCrouching;
 bool CurrentlyJumping;
 
-ABaseWeapon* MyWeapon;
+
 AActor* Self;
 
 APlayerCharacter::APlayerCharacter()
@@ -114,7 +114,7 @@ void APlayerCharacter::Move(const FInputActionValue& Value)
 		AddMovementInput(ForwardDirection, MovementVector.Y);
 		AddMovementInput(RightDirection, MovementVector.X);
 
-		UpdateWeapon();
+
 	}
 }
 
@@ -128,7 +128,7 @@ void APlayerCharacter::LookAround(const FInputActionValue& Value)
 	const float LookUpScaleFactor = CurrentAimSpeed * VerticalAimSensitivity;
 	AddControllerPitchInput(LookAroundVector.Y * LookUpScaleFactor);
 
-	UpdateWeapon();
+	
 }
 
 //move the camera in and out to deal with ADS
@@ -160,6 +160,13 @@ void APlayerCharacter::UpdateCameraBoomLength(float DeltaTime)
 		}
 	}
 	CameraBoom->TargetArmLength = CameraBoomCurrentLength;
+}
+
+void APlayerCharacter::JumpingAction()
+{
+	APlayerCharacter::Jump();
+	MyWeapon->PlayerJumped();
+	
 }
 
 void APlayerCharacter::AimDownSightStart(const FInputActionValue& Value)
@@ -197,6 +204,8 @@ void APlayerCharacter::Tick(float DeltaTime)
 
 	UpdateCameraBoomLength(DeltaTime);
 
+	UpdateWeapon();
+
 }
 
 // Called to bind functionality to input
@@ -209,7 +218,7 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &APlayerCharacter::Move);
 		EnhancedInputComponent->BindAction(LookAroundAction, ETriggerEvent::Triggered, this, &APlayerCharacter::LookAround);
 
-		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &APlayerCharacter::Jump);
+		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &APlayerCharacter::JumpingAction);
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &APlayerCharacter::StopJumping);
 
 		EnhancedInputComponent->BindAction(AdsAction, ETriggerEvent::Started, this, &APlayerCharacter::AimDownSightStart);

@@ -8,7 +8,6 @@
 FVector3d ProjectileSpawnPosition;
 
 float TimeUntilNextShot;
-float CurrentAimSpread;
 bool Autofiring;
 bool PlayerADS;
 bool PlayerCrouch;
@@ -149,5 +148,10 @@ void ABaseWeapon::SetStances(bool ADS, bool Crouch)
 {
 	PlayerADS = ADS;
 	PlayerCrouch = Crouch;
+}
+
+void ABaseWeapon::PlayerJumped()
+{
+	CurrentAimSpread += 15;
 }
 

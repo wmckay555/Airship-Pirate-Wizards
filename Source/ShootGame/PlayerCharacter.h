@@ -56,6 +56,9 @@ protected:
 	//adjust camera boom length
 	void UpdateCameraBoomLength(float DeltaTime);
 
+	//Jump function
+	void JumpingAction();
+
 	//ADS start
 	void AimDownSightStart(const FInputActionValue& Value);
 	//ADS end
@@ -105,6 +108,12 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly, Category = "Aiming", meta = (AllowPrivateAccess = "true"))
 	bool CurrentlyADSing;
+
+	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	float CurrentAimSpread;
+
+	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	ABaseWeapon* MyWeapon;
 
 
 public:	

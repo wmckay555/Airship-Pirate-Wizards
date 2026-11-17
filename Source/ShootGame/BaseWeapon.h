@@ -46,6 +46,9 @@ protected:
 	float AimDispersionReductionExponent = 1.5f;
 	UPROPERTY(VisibleAnywhere)
 	float AimDispersionReductionFlatMod = 0.9f;
+	
+	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	float CurrentAimSpread;
 
 public:	
 	// Called every frame
@@ -58,6 +61,8 @@ public:
 	void UpdateAim(FVector3d AimTargetPosition);
 
 	void SetStances(bool ADS, bool Crouch);
+
+	void PlayerJumped();
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<class ABaseProjectile> MyProjectile;
