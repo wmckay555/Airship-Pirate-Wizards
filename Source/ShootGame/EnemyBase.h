@@ -28,18 +28,24 @@ public:
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
-	UFUNCTION(BlueprintCallable)
-	void SetDestination(float x, float y, float z);
-
-	UFUNCTION(BlueprintCallable)
-	void AttackLocation(float x, float y, float z);
-
 	UPROPERTY(EditAnywhere, Category = "Status")
 	float HitPoints;
 
-	UPROPERTY(EditAnywhere, Category = "Status")
-	float MovementSpeed;
-
 	UPROPERTY(EditAnywhere, Category = "Weapon")
 	TSubclassOf<class ABaseWeapon> DefaultWeapon;
+
+	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = "true"), Category = "Weapon")
+	ABaseWeapon* MyWeapon;
+
+	UPROPERTY(EditAnywhere, Category = "Weapon")
+	FVector3d WeaponAttachPoint;
+	
+	void EquipWeapon();
+
+	void UpdateWeapon(bool AimAtPlayer, ACharacter* Player);
+
+	void FireWeapon();
+
+	void EndFireWeapon();
+
 };

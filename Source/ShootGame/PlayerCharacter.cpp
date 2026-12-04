@@ -251,7 +251,11 @@ void APlayerCharacter::EquipWeapon(ABaseWeapon* Weapon)
 		//if (GEngine)
 			//GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Assigned a NULL weapon, equipping default"));
 		
-		FVector3d WeaponPosition = GetActorLocation() + GetActorRotation().RotateVector(WeaponAttachPoint);
+		FVector3d WeaponPosition;
+
+		WeaponPosition = GetActorForwardVector() * WeaponAttachPoint.X;
+		WeaponPosition += GetActorUpVector() * WeaponAttachPoint.Z;
+		WeaponPosition += GetActorRightVector() * WeaponAttachPoint.Y;
 
 		MyWeapon = GetWorld()->SpawnActor<ABaseWeapon>(DefaultWeapon, WeaponPosition, GetActorRotation());
 	}

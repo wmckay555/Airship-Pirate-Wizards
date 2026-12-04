@@ -15,6 +15,10 @@ AEnemyBase::AEnemyBase()
 void AEnemyBase::BeginPlay()
 {
 	Super::BeginPlay();
+
+	EquipWeapon();
+
+	UpdateWeapon(false, NULL);
 	
 }
 
@@ -22,6 +26,8 @@ void AEnemyBase::BeginPlay()
 void AEnemyBase::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+
 
 }
 
@@ -32,11 +38,47 @@ void AEnemyBase::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent
 
 }
 
-void AEnemyBase::SetDestination(float x, float y, float z)
+void AEnemyBase::EquipWeapon()
+{
+	FVector3d WeaponPosition;
+
+	WeaponPosition = GetActorForwardVector() * WeaponAttachPoint.X;
+	WeaponPosition += GetActorUpVector() * WeaponAttachPoint.Z;
+	WeaponPosition += GetActorRightVector() * WeaponAttachPoint.Y;
+
+	MyWeapon = GetWorld()->SpawnActor<ABaseWeapon>(DefaultWeapon, WeaponPosition, GetActorRotation());
+
+	MyWeapon->AttachToComponent(this->GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, FName("Right Weapon Socket"));
+
+
+}
+
+void AEnemyBase::UpdateWeapon(bool AimAtPlayer, ACharacter* Player)
+{
+
+	if (MyWeapon != NULL)
+	{
+		//get the camera position and forward to do a raycast to find what the player is aiming at
+		FVector3d EnemyPosition = GetActorLocation();
+		FVector3d EnemyForward = GetActorForwardVector();
+		FVector3d RayCastEnd = EnemyPosition + (EnemyForward * 10000);
+
+		if (AimAtPlayer)
+		{
+			MyWeapon->UpdateAim(Player->GetActorLocation());
+		}
+		else
+		{
+			MyWeapon->UpdateAim(RayCastEnd);
+		}
+	}
+}
+
+void AEnemyBase::FireWeapon()
 {
 }
 
-void AEnemyBase::AttackLocation(float x, float y, float z)
+void AEnemyBase::EndFireWeapon()
 {
 }
 
