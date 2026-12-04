@@ -42,10 +42,13 @@ public:
 	
 	void EquipWeapon();
 
+	UFUNCTION(BlueprintCallable)
 	void UpdateWeapon(bool AimAtPlayer, ACharacter* Player);
 
+	UFUNCTION(BlueprintCallable)
 	void FireWeapon();
 
+	UFUNCTION(BlueprintCallable)
 	void EndFireWeapon();
 
 };

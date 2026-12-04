@@ -76,9 +76,13 @@ void AEnemyBase::UpdateWeapon(bool AimAtPlayer, ACharacter* Player)
 
 void AEnemyBase::FireWeapon()
 {
+	MyWeapon->FireWeapon();
+
 }
 
 void AEnemyBase::EndFireWeapon()
 {
+
+	MyWeapon->EndFireWeapon();
 }
 
