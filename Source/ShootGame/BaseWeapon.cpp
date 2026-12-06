@@ -5,12 +5,9 @@
 #include "BaseProjectile.h"
 #include <Kismet/KismetMathLibrary.h>
 
-FVector3d ProjectileSpawnPosition;
 
-float TimeUntilNextShot;
-bool Autofiring;
-bool PlayerADS;
-bool PlayerCrouch;
+
+
 
 // Sets default values
 ABaseWeapon::ABaseWeapon()
@@ -86,7 +83,7 @@ void ABaseWeapon::FireWeapon()
 		float Yaw = FMath::Atan2(NewAimDir.Y, NewAimDir.X);
 		float Pitch = -FMath::Asin(NewAimDir.Z);
 
-		/*
+		/*	
 		if (GEngine)
 		{
 			DrawDebugLine(GetWorld(), ProjectileSpawnPosition, ProjectileSpawnPosition + (NewAimDir * 1000), FColor::Red, false, 15.0f, 0.0f, 2.0f);

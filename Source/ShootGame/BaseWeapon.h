@@ -25,7 +25,12 @@ protected:
 	float MuzzlePosition;
 
 	UPROPERTY(EditAnywhere)
+	FVector3d ProjectileSpawnPosition;
+
+	UPROPERTY(EditAnywhere)
 	bool IsAutomatic;
+	UPROPERTY(EditAnywhere)
+	bool Autofiring;
 
 	UPROPERTY(EditAnywhere)
 	float DelayBetweenShots;
@@ -49,6 +54,10 @@ protected:
 	
 	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
 	float CurrentAimSpread;
+
+	float TimeUntilNextShot;
+	bool PlayerADS;
+	bool PlayerCrouch;
 
 public:	
 	// Called every frame
