@@ -58,7 +58,7 @@ void AEnemyBase::UpdateWeapon(bool AimAtPlayer, ACharacter* Player)
 
 	if (MyWeapon != NULL)
 	{
-		//get the camera position and forward to do a raycast to find what the player is aiming at
+		//aim the weapon forward unless enemy is supposed to be aiming at the player
 		FVector3d EnemyPosition = GetActorLocation();
 		FVector3d EnemyForward = GetActorForwardVector();
 		FVector3d RayCastEnd = EnemyPosition + (EnemyForward * 10000);

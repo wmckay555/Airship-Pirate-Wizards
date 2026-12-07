@@ -24,7 +24,6 @@ protected:
 	UPROPERTY(EditAnywhere)
 	float MuzzlePosition;
 
-	UPROPERTY(EditAnywhere)
 	FVector3d ProjectileSpawnPosition;
 
 	UPROPERTY(EditAnywhere)

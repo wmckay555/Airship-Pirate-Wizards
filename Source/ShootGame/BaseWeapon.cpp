@@ -41,6 +41,7 @@ void ABaseWeapon::Tick(float DeltaTime)
 	if (Autofiring)
 	{
 		FireWeapon();
+		
 	}
 
 	//reduce current aim diepersion once per frame
@@ -65,6 +66,8 @@ void ABaseWeapon::FireWeapon()
 {
 	if (TimeUntilNextShot <= 0)
 	{
+
+		//GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, FString::Printf(TEXT("autofiring")));
 		//convert to radians to do trig functions
 		float LaunchAngle = FMath::FRand() * 6.283185;
 		float LaunchSteepness = (CurrentAimSpread - 1) * (3.141592 / 180);
