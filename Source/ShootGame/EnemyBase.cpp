@@ -86,3 +86,8 @@ void AEnemyBase::EndFireWeapon()
 	MyWeapon->EndFireWeapon();
 }
 
+void AEnemyBase::Die()
+{
+	EndFireWeapon();
+}
+

@@ -51,4 +51,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void EndFireWeapon();
 
+	UFUNCTION(BlueprintCallable)
+	void Die();
+
 };
