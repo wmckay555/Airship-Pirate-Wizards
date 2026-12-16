@@ -270,8 +270,8 @@ void APlayerCharacter::EquipWeapon(ABaseWeapon* Weapon)
 	}
 	MyWeapon->SetActorLocation(WeaponPosition);
 
-	MyWeapon->AttachToComponent(this->GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, FName("Right Weapon Socket"));
 	MyWeapon->Equip();
+	MyWeapon->AttachToComponent(this->GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, FName("Right Weapon Socket"));
 	UpdateWeapon();
 }
 

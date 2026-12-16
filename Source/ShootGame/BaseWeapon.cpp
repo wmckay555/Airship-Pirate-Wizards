@@ -4,8 +4,11 @@
 #include "BaseWeapon.h"
 #include "BaseProjectile.h"
 #include <Kismet/KismetMathLibrary.h>
+#include <Misc/OutputDeviceNull.h>
 
-
+FOutputDeviceNull ar;
+const FString DropCommand = FString::Printf(TEXT("SetSimulatePhysics_func true"));
+const FString HoldCommand = FString::Printf(TEXT("SetSimulatePhysics_func false"));
 
 // Sets default values
 ABaseWeapon::ABaseWeapon()
@@ -24,6 +27,8 @@ void ABaseWeapon::BeginPlay()
 	Autofiring = false;
 	CurrentAimSpread = 1;
 	PlayerADS = false;
+
+	MyBP = this;
 }
 
 // Called every frame
@@ -151,6 +156,11 @@ void ABaseWeapon::PlayerJumped()
 void ABaseWeapon::DropWeapon()
 {
 	Equipped = false;
+
+	if (MyBP) {
+		MyBP->CallFunctionByNameWithArguments(*DropCommand, ar, NULL, true);
+	}
+
 	if (DestroyOnUnequip == true)
 	{
 		Destroy();
@@ -159,6 +169,9 @@ void ABaseWeapon::DropWeapon()
 
 void ABaseWeapon::Equip()
 {
+	if (MyBP) {
+		MyBP->CallFunctionByNameWithArguments(*HoldCommand, ar, NULL, true);
+	}
 	Equipped = true;
 }
 

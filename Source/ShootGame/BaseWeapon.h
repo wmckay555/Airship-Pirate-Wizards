@@ -85,4 +85,9 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<class ABaseProjectile> MyProjectile;
+
+	UPROPERTY(EditAnywhere)
+	AActor* MyBP;
+
+	 
 };
