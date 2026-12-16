@@ -7,8 +7,6 @@
 
 
 
-
-
 // Sets default values
 ABaseWeapon::ABaseWeapon()
 {
@@ -129,8 +127,6 @@ void ABaseWeapon::FireWeapon()
 void ABaseWeapon::EndFireWeapon()
 {
 	Autofiring = false;
-
-
 }
 
 void ABaseWeapon::UpdateAim(FVector3d AimTargetPosition)
@@ -138,10 +134,7 @@ void ABaseWeapon::UpdateAim(FVector3d AimTargetPosition)
 	
 	SetActorRotation(UKismetMathLibrary::FindLookAtRotation(GetActorLocation(), AimTargetPosition));
 
-
 	ProjectileSpawnPosition = GetActorLocation() + GetActorForwardVector() * MuzzlePosition;
-	
-
 }
 
 void ABaseWeapon::SetStances(bool ADS, bool Crouch)
@@ -153,5 +146,24 @@ void ABaseWeapon::SetStances(bool ADS, bool Crouch)
 void ABaseWeapon::PlayerJumped()
 {
 	CurrentAimSpread += 15;
+}
+
+void ABaseWeapon::DropWeapon()
+{
+	Equipped = false;
+	if (DestroyOnUnequip == true)
+	{
+		Destroy();
+	}
+}
+
+void ABaseWeapon::Equip()
+{
+	Equipped = true;
+}
+
+bool ABaseWeapon::CheckEquipStatus()
+{
+	return Equipped;
 }
 

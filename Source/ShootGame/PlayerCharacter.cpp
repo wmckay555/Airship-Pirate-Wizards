@@ -206,6 +206,7 @@ void APlayerCharacter::Tick(float DeltaTime)
 
 	UpdateWeapon();
 
+	GetInteractTarget();
 }
 
 // Called to bind functionality to input
@@ -226,8 +227,9 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 
 		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Started, this, &APlayerCharacter::FireWeapon);
 		EnhancedInputComponent->BindAction(FireAction, ETriggerEvent::Completed, this, &APlayerCharacter::EndFireWeapon);
-	}
 
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Triggered, this, &APlayerCharacter::Interact);
+	}
 }
 
 //set variables based on our stance, such as ADS or crouch
@@ -241,21 +243,24 @@ void APlayerCharacter::SetStanceBasedVars()
 	if (MyWeapon != NULL) {
 		MyWeapon->SetStances(CurrentlyADSing, CurrentlyCrouching);
 	}
-
 }
 
 void APlayerCharacter::EquipWeapon(ABaseWeapon* Weapon)
 {
+	FVector3d WeaponPosition;
+
+	WeaponPosition = GetActorForwardVector() * WeaponAttachPoint.X;
+	WeaponPosition += GetActorUpVector() * WeaponAttachPoint.Z;
+	WeaponPosition += GetActorRightVector() * WeaponAttachPoint.Y;
+
+	if (MyWeapon != NULL) 
+	{
+		PlayerDropWeapon();
+	}
 	if (Weapon == NULL) 
 	{
 		//if (GEngine)
-			//GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Assigned a NULL weapon, equipping default"));
-		
-		FVector3d WeaponPosition;
-
-		WeaponPosition = GetActorForwardVector() * WeaponAttachPoint.X;
-		WeaponPosition += GetActorUpVector() * WeaponAttachPoint.Z;
-		WeaponPosition += GetActorRightVector() * WeaponAttachPoint.Y;
+			//GEngine->AddOnScreenDebugMessage(-1, 15.0f, FColor::Yellow, TEXT("Assigned a NULL weapon, equipping default"));		
 
 		MyWeapon = GetWorld()->SpawnActor<ABaseWeapon>(DefaultWeapon, WeaponPosition, GetActorRotation());
 	}
@@ -263,8 +268,10 @@ void APlayerCharacter::EquipWeapon(ABaseWeapon* Weapon)
 	{
 		MyWeapon = Weapon;
 	}
+	MyWeapon->SetActorLocation(WeaponPosition);
 
 	MyWeapon->AttachToComponent(this->GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, FName("Right Weapon Socket"));
+	MyWeapon->Equip();
 	UpdateWeapon();
 }
 
@@ -307,6 +314,59 @@ void APlayerCharacter::UpdateWeapon()
 			{
 					MyWeapon->UpdateAim(CamForward * 1000 + MyWeapon->GetActorLocation());
 			}
+		}
+	}
+}
+
+void APlayerCharacter::PlayerDropWeapon()
+{
+	MyWeapon->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	MyWeapon->DropWeapon();
+}
+
+void APlayerCharacter::GetInteractTarget()
+{
+	FVector3d CamPosition = PlayerCamera->GetComponentTransform().GetLocation();
+	FVector3d CamForward = PlayerCamera->GetForwardVector();
+	FVector3d RayCastEnd = CamPosition + (CamForward * 2000);
+
+	if (GetWorld())
+	{
+		FHitResult Hit;
+		
+		bool DidHit = GetWorld()->LineTraceSingleByChannel(Hit, CamPosition, RayCastEnd, ECC_GameTraceChannel17, FCollisionQueryParams(), FCollisionResponseParams());
+		
+		if(DidHit) 
+		{
+			if (Hit.GetActor()->IsA(ABaseWeapon::StaticClass()))
+			{
+				ABaseWeapon* ThisWeapon = Cast<ABaseWeapon>(Hit.GetActor());
+				if (ThisWeapon->CheckEquipStatus() == false)
+				{
+					CurrentInteractTarget = Hit.GetActor();
+				}
+			}
+		}
+		else 
+		{
+			CurrentInteractTarget = NULL;
+		}
+	}
+
+	if (CurrentInteractTarget != NULL)
+	{
+		if (GEngine)
+			GEngine->AddOnScreenDebugMessage(1, 15.0f, FColor::Yellow, (TEXT("Current Interact Target: %s"), CurrentInteractTarget->GetActorNameOrLabel()));
+	}
+}
+
+void APlayerCharacter::Interact()
+{
+	if (CurrentInteractTarget != NULL)
+	{
+		if (CurrentInteractTarget->IsA(ABaseWeapon::StaticClass()))
+		{
+			EquipWeapon(Cast<ABaseWeapon>(CurrentInteractTarget));
 		}
 	}
 }

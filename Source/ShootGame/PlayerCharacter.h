@@ -47,6 +47,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
 	UInputAction* FireAction;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input")
+	UInputAction* InteractAction;
+
 	//function for directional movement
 	void Move(const FInputActionValue& Value);
 
@@ -76,7 +79,13 @@ protected:
 	//update projectile spawn location
 	void UpdateWeapon();
 
+	void PlayerDropWeapon();
 
+	void GetInteractTarget();
+
+	void Interact();
+
+	AActor* CurrentInteractTarget;
 
 	//camera vars for camera positions and ADS speed
 	UPROPERTY(EditAnywhere, Category = "Camera")

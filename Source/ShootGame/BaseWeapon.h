@@ -46,6 +46,9 @@ protected:
 	UPROPERTY(EditAnywhere)
 	float MaxDispursion;
 
+	UPROPERTY(EditAnywhere)
+	bool DestroyOnUnequip;
+
 	UPROPERTY(VisibleAnywhere)
 	float AimDispersionReductionExponent = 1.5f;
 	UPROPERTY(VisibleAnywhere)
@@ -57,6 +60,8 @@ protected:
 	float TimeUntilNextShot;
 	bool PlayerADS;
 	bool PlayerCrouch;
+
+	bool Equipped;
 
 public:	
 	// Called every frame
@@ -71,6 +76,12 @@ public:
 	void SetStances(bool ADS, bool Crouch);
 
 	void PlayerJumped();
+
+	void DropWeapon();
+
+	void Equip();
+
+	bool CheckEquipStatus();
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<class ABaseProjectile> MyProjectile;
