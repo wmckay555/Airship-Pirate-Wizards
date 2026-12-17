@@ -329,13 +329,14 @@ void APlayerCharacter::GetInteractTarget()
 {
 	FVector3d CamPosition = PlayerCamera->GetComponentTransform().GetLocation();
 	FVector3d CamForward = PlayerCamera->GetForwardVector();
-	FVector3d RayCastEnd = CamPosition + (CamForward * 2000);
+	FVector3d RayCastEnd = CamPosition + (CamForward * InteractDistance);
 
 	if (GetWorld())
 	{
 		FHitResult Hit;
 		
 		bool DidHit = GetWorld()->LineTraceSingleByChannel(Hit, CamPosition, RayCastEnd, ECC_GameTraceChannel17, FCollisionQueryParams(), FCollisionResponseParams());
+		//DrawDebugLine(GetWorld(), CamPosition, RayCastEnd, FColor::Red, false, 15.0f, 0.0f, 2.0f);
 		
 		if(DidHit) 
 		{

@@ -116,11 +116,10 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Weapon")
 	FVector3d WeaponAttachPoint;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Aiming", meta = (AllowPrivateAccess = "true"))
-	bool CurrentlyADSing;
 
-	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
-	float CurrentAimSpread;
+
+	UPROPERTY(EditAnywhere)
+	float InteractDistance = 200;
 
 	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
 	ABaseWeapon* MyWeapon;
@@ -135,6 +134,12 @@ public:
 
 	//function for taking all stance flags and setting player attributes off of them
 	void SetStanceBasedVars();
+
+	UPROPERTY(BlueprintReadOnly, Category = "Aiming", meta = (AllowPrivateAccess = "true"))
+	bool CurrentlyADSing;
+
+	UPROPERTY(BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	float CurrentAimSpread;
 
 private:
 
