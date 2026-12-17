@@ -85,6 +85,7 @@ protected:
 
 	void Interact();
 
+	UPROPERTY(EditAnywhere)
 	AActor* CurrentInteractTarget;
 
 	//camera vars for camera positions and ADS speed

@@ -319,8 +319,9 @@ void APlayerCharacter::UpdateWeapon()
 }
 
 void APlayerCharacter::PlayerDropWeapon()
-{
+{	
 	MyWeapon->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	//MyWeapon->SetActorLocation(MyWeapon->GetActorLocation() + (GetActorForwardVector() * 100));
 	MyWeapon->DropWeapon();
 }
 
@@ -346,6 +347,10 @@ void APlayerCharacter::GetInteractTarget()
 					CurrentInteractTarget = Hit.GetActor();
 				}
 			}
+			else
+			{
+				CurrentInteractTarget = NULL;
+			}
 		}
 		else 
 		{
@@ -356,7 +361,7 @@ void APlayerCharacter::GetInteractTarget()
 	if (CurrentInteractTarget != NULL)
 	{
 		if (GEngine)
-			GEngine->AddOnScreenDebugMessage(1, 15.0f, FColor::Yellow, (TEXT("Current Interact Target: %s"), CurrentInteractTarget->GetActorNameOrLabel()));
+			GEngine->AddOnScreenDebugMessage(1, 0.01f, FColor::Yellow, (TEXT("Current Interact Target: %s"), CurrentInteractTarget->GetActorNameOrLabel()));
 	}
 }
 

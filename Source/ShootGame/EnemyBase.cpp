@@ -47,10 +47,18 @@ void AEnemyBase::EquipWeapon()
 	WeaponPosition += GetActorRightVector() * WeaponAttachPoint.Y;
 
 	MyWeapon = GetWorld()->SpawnActor<ABaseWeapon>(DefaultWeapon, WeaponPosition, GetActorRotation());
-
+	MyWeapon->Equip();
 	MyWeapon->AttachToComponent(this->GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, FName("Right Weapon Socket"));
+	
 
 
+}
+
+void AEnemyBase::EnemyDropWeapon()
+{
+	MyWeapon->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	//MyWeapon->SetActorLocation(MyWeapon->GetActorLocation() + (GetActorForwardVector() * 100));
+	MyWeapon->DropWeapon();
 }
 
 void AEnemyBase::UpdateWeapon(bool AimAtPlayer, ACharacter* Player)
@@ -89,5 +97,6 @@ void AEnemyBase::EndFireWeapon()
 void AEnemyBase::Die()
 {
 	EndFireWeapon();
+	EnemyDropWeapon();
 }
 

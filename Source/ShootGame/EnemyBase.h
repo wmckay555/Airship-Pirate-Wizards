@@ -42,6 +42,8 @@ public:
 	
 	void EquipWeapon();
 
+	void EnemyDropWeapon();
+
 	UFUNCTION(BlueprintCallable)
 	void UpdateWeapon(bool AimAtPlayer, ACharacter* Player);
 
